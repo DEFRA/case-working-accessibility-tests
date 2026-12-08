@@ -240,27 +240,38 @@ describe('Woodland Management Plan Accessibility Tests', () => {
         'Forestry Commission has been notified'
       )
       await browser.pause(2000)
-      await analyseAccessibility('WMP Forestry Commission Review Page')
 
-      // FC Review task
-      await CwTasksPage.clickLinkByText('Record Forestry Commission outcome')
-      await browser.pause(2000)
-      await CwTasksPage.selectRadioByValue('STATUS_FC_REVIEW_SUCCESSFUL')
-      await CwTasksPage.enterText(
-        '#STATUS_FC_REVIEW_SUCCESSFUL-comment',
-        'The Forestry Commission has completed their review of the application'
-      )
-      await analyseAccessibility('WMP FC Review Task Page')
+      // Record Forestry Commission decision - Approve the plan
+      await CwTasksPage.selectRadioByValue('ACTION_FC_APPROVE_PLAN')
       await CwTasksPage.clickButtonByText('Confirm')
       await browser.pause(2000)
 
-      // FC Approve
-      await analyseAccessibility('WMP FC Approve Page')
-      await CwTasksPage.enterText(
-        '#ACTION_APPROVE_FC_REVIEW-comment',
-        "Forestry Commission's decision approved"
+      // Forestry Commission review page - Record total eligible area of woodland
+      const recordEligibleAreaLink = await $(
+        'a[href*="TASK_RECORD_ELIGIBLE_AREA"]'
       )
-      await CwTasksPage.clickButtonByText('Approve Forestry Commission review')
+      await recordEligibleAreaLink.waitForClickable({ timeout: 10000 })
+      await recordEligibleAreaLink.click()
+      await browser.pause(2000)
+      await CwTasksPage.selectRadioByValue('STATUS_RECORDED')
+      await CwTasksPage.enterText('#STATUS_RECORDED-comment', 'created')
+      await analyseAccessibility('WMP Record Eligible Area Task Page')
+      await CwTasksPage.clickButtonByText('Confirm')
+      await browser.pause(2000)
+
+      // Forestry Commission review page - Tell the customer they can make a claim
+      const notifyClaimLink = await $('a[href*="TASK_NOTIFY_READY_TO_CLAIM"]')
+      await notifyClaimLink.waitForClickable({ timeout: 10000 })
+      await notifyClaimLink.click()
+      await browser.pause(2000)
+      await CwTasksPage.selectRadioByValue('STATUS_NOTIFICATION_SENT')
+      await CwTasksPage.enterText('#STATUS_NOTIFICATION_SENT-comment', 'sent')
+      await analyseAccessibility('WMP Notify Ready To Claim Task Page')
+      await CwTasksPage.clickButtonByText('Confirm')
+      await browser.pause(2000)
+
+      // Complete Forestry Commission review
+      await $('button[value="ACTION_CLAIM_PREP_COMPLETE"]').click()
       await browser.pause(2000)
 
       // Revisit all tabs after FC approval
